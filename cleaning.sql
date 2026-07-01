@@ -1,12 +1,11 @@
 -- As we have detected on Excel; we have about 4K customer_id values as null. 
 -- As per the information coming from the stakeholders, they are the "guest customers" that ordered without signing up.
--- We'll not include them to our cohort and churn analysis since this analysis is for customer loyalty.
+-- We'll not include them to our cohort and churn analysis since this analysis is for customer loyalty on registered customers.
 SELECT COUNT(*)
 FROM fact_sales
 WHERE customer_id IS NULL;
 
-
--- First thing that is clearly observed is the order_state column in customer_table. 
+-- First thing that is clearly observed for cleaning is the order_state column in customer_table. 
 -- Luckily, we have state_mapping table ready for us so we can correctly replace the values. 
 -- But first we need to fix state_mapping table as well.
 -- Below query shows the problematic values. 
@@ -15,7 +14,6 @@ FROM state_region_mapping
 WHERE state IN ( 'AE', 'TN', 'AR')
 -- AE is not a state in US and we'll replace it with AR.
 -- TN is considered mostly central. So, we'll set its region as Central to avoid duplication. 
-
 
 BEGIN;
 
@@ -28,7 +26,6 @@ SET region = 'Central'
 WHERE state = 'TN';
 
 COMMIT;
-
 
 -- Now, we'll update the customers table with correct values. 
 -- Using transaction as a safety net. 
@@ -43,12 +40,10 @@ WHERE LOWER(TRIM(c.order_state)) = LOWER(TRIM(m.order_state));
 
 COMMIT;
 
-
 -- Not every value is fixed as we can see in this query. 
 -- We'll update them manually since they are few. 
 SELECT DISTINCT order_state
 FROM dim_customers;
-
 
 BEGIN; 
 
@@ -68,7 +63,7 @@ FROM dim_customers
 ORDER BY 1
 
 -- Another problematic string column is the order_city but it is an easier fix.
--- It needs capitalization fixes.
+-- It needs capitalization modifications.
 SELECT DISTINCT order_city
 FROM dim_customers
 ORDER BY 1
@@ -80,22 +75,19 @@ SET order_city = INITCAP(TRIM(order_city));
 
 COMMIT;
 
--- All fixed.
+-- All done.
 SELECT DISTINCT order_city
 FROM dim_customers;
 
 -- There are still null values in latitude and longitude but we'll leave them as it is since they are not critical for our analysis. 
 
-
--- We'll drop the state_region_mapping as it finished its service and no longer needed. 
+-- We'll drop the state_region_mapping as its service is no longer needed. 
 -- We'll conduct state-wise analysis with order_state column in dim_customer.
 -- We'll not need to do regional analysis anymore.
 
 DROP TABLE state_region_mapping;
 
-
 -- We have some values that is causing duplication in the fact table. And we have a value that has an unnecessary special character in the product table. 
-
 
 UPDATE dim_products
 SET description = 'Sheba Perfect Portions Pat Wet Cat Food'
@@ -104,11 +96,10 @@ WHERE stock_code = '22197';
 UPDATE fact_sales
 SET description = 'Indoor Pet Camera'
 WHERE description = 'Indoor Pet Camera (Wi-Fi)';
-
 -- All fixed. 
 
 -- We're checking if there are any NULL values in any column in the fact table, other than customer_id. 
--- There are some null values on invoice no, but we'll leave them as it is since it does not affect our analysis.
+-- There are some null values on invoice no, but we'll leave them as they are now and we'll handle them in Python if necessary.
 SELECT *
 FROM fact_sales
 WHERE transaction_date IS NULL 
@@ -119,7 +110,7 @@ OR quantity IS NULL
 OR sales IS NULL
 OR unit_price IS NULL;
 
--- We'll now sanity-check on sales, price and quantity column to see if they match.
+-- We'll now do a sanity-check on sales, price and quantity column to see if they match.
 -- It does match, there is no problem in these columns as well.
 SELECT *
 FROM (
@@ -131,7 +122,6 @@ unit_price,
 FROM fact_sales
 ) AS sub
 WHERE sales != calc_sales;
-
 
 -- Basic sanity-check on numeric columns.
 -- We have some minus values in quantity and sales columns.
@@ -149,7 +139,7 @@ MAX(unit_price) AS max_price,
 AVG(unit_price) AS avg_price
 FROM fact_sales;
 
--- Checing with below query, it seems like minus values in sales and quantity correlates with each other.
+-- Checking with below query, it seems like minus values in sales and quantity correlates with each other.
 -- Getting the absolute values of each column will fix it.
 
 UPDATE fact_sales
@@ -169,6 +159,3 @@ WHERE quantity = 0 AND invoice_no IS NULL;
 -- we'll pass the data to Python for EDA and feature engineering for our prediction model. 
 -- We could connect this database to Python via SQLAlchemy etc, 
 -- but since we have relatively small data in terms of size, we'll export them as CSV
--- and load and work on them with Python on Google Colab. 
-
-

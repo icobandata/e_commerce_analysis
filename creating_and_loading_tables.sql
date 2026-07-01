@@ -39,14 +39,14 @@ CREATE TABLE fact_sales (
 );
 
 
-COPY dim_customers FROM 'C:\Users\ibrah\Projects\e_commerce_analysis\e_commerce_dataset\dim_customers.csv' 
+COPY dim_customers FROM 'path/to/dim_customers.csv' 
 DELIMITER ',' CSV HEADER;
 
-COPY dim_products FROM 'C:\Users\ibrah\Projects\e_commerce_analysis\e_commerce_dataset\dim_products.csv' 
+COPY dim_products FROM 'path/to/dim_products.csv' 
 DELIMITER ',' CSV HEADER;
 
-COPY state_region_mapping FROM 'C:\Users\ibrah\Projects\e_commerce_analysis\e_commerce_dataset\state_region_mapping.csv' 
+COPY state_region_mapping FROM 'path/to/state_region_mapping.csv' 
 DELIMITER ',' CSV HEADER;
 
-COPY fact_sales FROM 'C:\Users\ibrah\Projects\e_commerce_analysis\e_commerce_dataset\fact_sales.csv' 
+COPY fact_sales FROM 'path/to/fact_sales.csv' 
 DELIMITER ',' CSV HEADER;
