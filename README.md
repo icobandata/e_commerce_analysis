@@ -45,7 +45,7 @@ The analytics pipeline is structured into six phases:
 - Customer Lifetime Value is highly skewed: most customers spend under $200 lifetime, while a small group contributes disproportionately, **following a clear 80/20 Pareto distribution**.
 - The company shows weak retention at the earlier stages in many cohorts but but then **stabilizing around ~15–30% retention after a few months**. 2020-12 cohort shows unusually strong later retention.
 - RFM segmentation is looking healthy, with ~30% of customers in Loyal/Champion segments, while **Casual/Mid-tier customers represent the largest group with 45%**.
-- **Churn rate is ~36% (90-day inactivity definition)**, and the **logistic regression model** we built performs well **(ROC-AUC 0.91, 86% accuracy)**, though **recall (74%)** indicates it is better suited for targeted retention than "early churn warning".
+- **Churn rate is ~36% (90-day inactivity definition)**, and the **logistic regression model** we built performs well **(ROC-AUC 0.91, 86% accuracy)**, though **recall (74%)** indicates it is better suited for targeted retention with "early churn warning" rather than "churned customer alert".
 
 <table>
   <tr>
